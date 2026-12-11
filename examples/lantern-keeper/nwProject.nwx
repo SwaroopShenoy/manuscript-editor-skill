@@ -1,0 +1,43 @@
+<?xml version='1.0' encoding='utf-8'?>
+<novelWriterXML appVersion="26.2" hexVersion="0x260200f0" fileVersion="1.6" fileRevision="0" timeStamp="2026-01-01 10:00:00">
+  <project id="00000000-0000-4000-8000-000000000001" saveCount="1" autoCount="0" editTime="0" indexRevision="0">
+    <name>The Lantern Keeper (example)</name>
+    <author>Example Author</author>
+  </project>
+  <settings>
+    <doBackup>yes</doBackup>
+    <language>en_US</language>
+    <status>
+      <entry key="s3c2830" count="4" color="#787878" shape="STAR">New</entry>
+    </status>
+    <importance>
+      <entry key="i5c48f6" count="4" color="#787878" shape="SQUARE">New</entry>
+    </importance>
+  </settings>
+  <content items="5" novelWords="0" notesWords="0" novelChars="0" notesChars="0">
+    <item handle="a1b2c3d4e5f60" parent="None" root="a1b2c3d4e5f60" order="0" type="ROOT" class="NOVEL">
+      <meta expanded="yes" />
+      <name status="s3c2830" import="i5c48f6">Novel</name>
+    </item>
+    <item handle="b1c2d3e4f5a61" parent="a1b2c3d4e5f60" root="a1b2c3d4e5f60" order="0" type="FOLDER" class="NOVEL">
+      <meta expanded="yes" />
+      <name status="s3c2830" import="i5c48f6">Novel</name>
+    </item>
+    <item handle="c1d2e3f4a5b62" parent="b1c2d3e4f5a61" root="a1b2c3d4e5f60" order="0" type="FILE" class="NOVEL" layout="DOCUMENT">
+      <meta expanded="no" heading="H1" charCount="0" wordCount="0" paraCount="0" cursorPos="0" />
+      <name status="s3c2830" import="i5c48f6" active="yes">Title Page</name>
+    </item>
+    <item handle="d1e2f3a4b5c63" parent="b1c2d3e4f5a61" root="a1b2c3d4e5f60" order="1" type="FILE" class="NOVEL" layout="DOCUMENT">
+      <meta expanded="no" heading="H2" charCount="1330" wordCount="256" paraCount="0" cursorPos="0" />
+      <name status="s3c2830" import="i5c48f6" active="yes">Chapter 1</name>
+    </item>
+    <item handle="e1f2a3b4c5d64" parent="b1c2d3e4f5a61" root="a1b2c3d4e5f60" order="2" type="FILE" class="NOVEL" layout="DOCUMENT">
+      <meta expanded="no" heading="H2" charCount="1161" wordCount="216" paraCount="0" cursorPos="0" />
+      <name status="s3c2830" import="i5c48f6" active="yes">Chapter 2</name>
+    </item>
+    <item handle="f1a2b3c4d5e65" parent="b1c2d3e4f5a61" root="a1b2c3d4e5f60" order="3" type="FILE" class="NOVEL" layout="DOCUMENT">
+      <meta expanded="no" heading="H2" charCount="941" wordCount="180" paraCount="0" cursorPos="0" />
+      <name status="s3c2830" import="i5c48f6" active="yes">Chapter 3</name>
+    </item>
+  </content>
+</novelWriterXML>

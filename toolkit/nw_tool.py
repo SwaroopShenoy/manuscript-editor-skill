@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 nw_tool.py - safe read/export/edit helper for novelWriter projects and
-flat-markdown manuscripts (e.g. the Roadmap Series exports).
+flat-markdown manuscripts (for example a novelWriter 'Build Manuscript' export).
 
 Golden rules baked into this script:
   1. Never write to a novelWriter project while it's open in the app

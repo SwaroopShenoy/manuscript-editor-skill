@@ -18,7 +18,7 @@ adds the end-of-chapter blocks at the bottom automatically.
 (what exists, who owns it, where it was last seen)
 
 ## Intentional name variants / nicknames
-(e.g. `Karni = Karnika`, `Shesh = Shesha` — pass these to `continuity_tools.py --known` so they stop being flagged)
+(e.g. `Mara = Marisol`, `Theo = Theodore` — pass these to `continuity_tools.py --known` so they stop being flagged)
 
 ## Open continuity questions
 (for the author to decide; strike through once resolved)

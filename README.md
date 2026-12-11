@@ -1,123 +1,213 @@
 # manuscript-editor
 
-A [Claude Code](https://claude.com/claude-code) Skill for doing async, chapter-by-chapter
-copyediting, line-editing, and prose-habit passes on long-running novel manuscripts, safely —
-without corrupting [novelWriter](https://novelwriter.io) project files or racing with the app
-while it's open.
+**Safe, chapter-by-chapter editing for novel manuscripts, with an AI editor that never touches your
+files without your say-so.**
 
-## Why this exists
+A [Claude Code](https://claude.com/claude-code) skill (also usable by any agent that can follow a
+`SKILL.md` and run Python) for long-running fiction projects stored as
+[novelWriter](https://novelwriter.io) projects or plain Markdown files.
 
-novelWriter is a single-writer app: it locks its project directory while open and won't merge
-external changes into a live session. That's incompatible with having an AI assistant "peer
-review" chapters in real time. This skill instead hardlocks an async loop: pull a chapter →
-propose edits → get explicit human approval → merge back only once the app is confirmed
-closed, always with a backup first, and always logged.
+- **Propose, approve, then merge.** Every edit is a proposal first. Nothing is written until you accept it.
+- **Never races your editor.** It refuses to write while novelWriter has the project open.
+- **Backed up and logged.** Every write makes a timestamped backup and a row in an edit log.
+- **Mechanical checks cost nothing.** Prose habits, action beats, continuity and lint run as plain Python,
+  so the AI spends its effort on judgement, not counting.
+- **Built for months-long projects.** A per-book `_edits/` folder keeps the style guide, open issues,
+  continuity canon and chapter reviews, so session 40 starts where session 39 ended.
 
-It also supports plain flat-markdown manuscripts (a single `.md` file with chapter headings —
-auto-detected at `#`, `##`, or `##`-from-a-novelWriter-build-export) for writers who don't use
-novelWriter at all, or who work from an exported build.
+## Contents
 
-## What's in this repo
+- [What it does](#what-it-does)
+- [Requirements](#requirements)
+- [Install](#install)
+- [Quick start (2 minutes, with the bundled example)](#quick-start)
+- [Using it on your own book](#using-it-on-your-own-book)
+- [How it keeps your manuscript safe](#how-it-keeps-your-manuscript-safe)
+- [What is in the toolkit](#what-is-in-the-toolkit)
+- [The `_edits/` folder](#the-_edits-folder)
+- [Supported formats](#supported-formats)
+- [FAQ](#faq)
+- [Limitations](#limitations)
+- [Development and tests](#development-and-tests)
+- [Companion skill](#companion-skill)
+- [License](#license)
 
-- **`SKILL.md`** — the workflow instructions themselves (what Claude Code loads and follows):
-  the core pull/propose/reconcile/merge/log loop, plus a "toolkit first, LLM only for judgment"
-  prose-habits pass, a story-level read, and a per-chapter review/summary format.
-- **`toolkit/nw_tool.py`** — the read/write core, safe by construction:
-  - `list` / `flat-list` — show a project's/manuscript's chapters in order with word counts
-  - `export` — dump a whole novelWriter manuscript to one clean text file
-  - `get` / `flat-get` — pull one chapter's clean text out for editing
-  - `set` / `flat-set` — write a whole edited chapter back in (auto-backup, refuses if the
-    novelWriter project is currently open, handles both document formats: novelWriter 26.x `.md` files with a `+++` TOML header, and
-    legacy `.nwd` files with `%%~` headers; refreshes the hash/date and keeps line endings)
-  - `patch` / `flat-patch` — apply a list of targeted `{old, new}` string replacements as one
-    all-or-nothing operation, with `--dry-run` to validate every replacement matches uniquely
-    before anything is written — this is the normal way edits get applied, not `set`
-  - `lint` / `flat-lint` — flag mechanical issues (curly-vs-straight apostrophes, 3-vs-4-dot
-    ellipses, etc.) without touching the text
-  - `log-append` — append a block of text to a manuscript's `_edits/edit_log.md`
-- **`toolkit/prose_tools.py`** — deterministic prose-habit analysis, no LLM involved, output in
-  the same patch JSON `nw_tool.py patch` consumes:
-  - `tics` — dialogue-tag verbs + body-beat/adverb tics: counts, per-1000-word density, which
-    are actually overused (`said` is exempt unless it's over 60% of tags)
-  - `tags-patch` — propose varied dialogue-tag replacements for genuinely overused verbs
-  - `paras` — one-sentence-paragraph habit stats, with exchange-beats (dialogue back-and-forth)
-    excluded from the rate so a fast exchange doesn't read as a pacing problem
-  - `merge-patch` — propose merging runs of consecutive one-sentence narration paragraphs
-    (deliberate punch lines and chapter-ending beats are left alone)
-  - `pauses` — find named pauses ("a beat", "for a moment", "silence stretched"...) with
-    before/after context, report-only — replacements are hand-written from the scene's own
-    objects/setting, never invented (see `SKILL.md`'s "unnamed pause" guidance)
-  - `build-patch` — folds hand-written pause replacements and generated merges into one
-    combined, validated patch file, ready for `nw_tool.py patch --dry-run`
-  - `stats` — words, paragraphs, dialogue ratio, average paragraph length
-- **`toolkit/beat_tools.py`** — action-beat audit (`He nodded.`, `She looked away.`): reaction beats
-  are often a strength, so the tool only surfaces the ones that repeat or pad, and the editor decides
-  keep / drop / trim / refine for each:
-  - `beats` — beat density, repeated stock beats (`glanced x19`), dense exchanges (a beat on every
-    line), stacked chains, and ranked candidates with the lines around them; `--json` saves every
-    beat with an id for the decisions step
-  - `beats-patch` — turns a small decisions file (`drop` / `trim` / `refine` per beat id) into a
-    validated paragraph-level patch plus a before/after proposal table; warns when a drop could blur
-    who is speaking or fuse two quoted lines
-- **`toolkit/continuity_tools.py`** — continuity ledger and flags, within and between scenes and
-  chapters:
-  - `ledger` — per scene: time of day, weather, places, who is present, injuries, clothing, timeline
-    phrases ("three weeks"); then flags for name spelling variants, a character acting after leaving,
-    clothing or injuries that change without a cue, time running backwards. Flashback transitions
-    count as scene breaks. Flags are questions for the editor, not verdicts
-  - `names` — proper-noun counts and spelling variants only
-  - `state` — the end-of-chapter state as a block to append to `_edits/continuity.md`
-- **`toolkit/init_tracking.py`** — scaffolds a per-manuscript `_edits/` folder (never
-  overwrites existing files) from `toolkit/tracking_template/`:
-  - `edit_log.md` — a running log of every editing pass
-  - `open_issues.md` — continuity/craft issues tracked across sessions
-  - `style_guide.md` — the author's voice rules and "don't touch this" list
-  - `query_and_synopsis.md` — query letter / synopsis drafts, with history
-  - `story_notes.md` — arcs, hook & momentum log, per-chapter reviews, and an overall-feel
-    summary, kept current as chapters are read/edited
-  - `continuity.md` — canon facts (characters, timeline anchors, places, objects, intentional name
-    variants) plus auto-appended chapter end states, so each pass starts from where the last ended
+## What it does
+
+| You say | The skill does |
+|---|---|
+| "Let's edit chapter 3." | Pulls the chapter fresh from disk, lints it, reads it, and proposes old-to-new edits with a reason each. Waits for you. |
+| "Apply the edits." | Checks the app is closed, dry-runs every replacement, applies them all-or-nothing with a backup, logs the pass. |
+| "Run a prose-habits pass on chapter 5." | Counts dialogue-tag and body-beat tics, one-sentence-paragraph runs and named pauses, then proposes fixes as a validated patch. |
+| "Audit the action beats." | Finds repeated stock gestures (`He nodded.` x19), decides keep / drop / trim / refine per beat with you, and builds the patch. |
+| "Check continuity across chapters 4 to 7." | Builds a per-scene ledger (time, weather, places, who is present, injuries, clothing, timeline phrases) and flags contradictions as questions. |
+| "How is the story reading so far?" | Writes a reader-level read (hook, momentum, arcs, best and weakest moments) into `_edits/story_notes.md`. |
+
+## Requirements
+
+- Python 3.9 or newer on your PATH (`python` or `python3`). No other dependencies; the toolkit uses only
+  the standard library. Tested on Python 3.11.
+- Claude Code (or another agent harness that loads `SKILL.md` skills).
+- A novelWriter project (2.x or 26.x format) or a Markdown manuscript.
+- Windows, macOS or Linux. Nothing is sent anywhere by the toolkit: it never makes a network call.
 
 ## Install
 
-Requires [Python 3](https://www.python.org/) on PATH. No other dependencies.
+Clone the repository into your skills folder. The folder name must be `manuscript-editor`.
+
+macOS / Linux:
 
 ```
-git clone https://github.com/SwaroopShenoy/manuscript-editor-skill "%USERPROFILE%\.claude\skills\manuscript-editor"
+git clone <repository-url> ~/.claude/skills/manuscript-editor
 ```
 
-(On macOS/Linux: `git clone https://github.com/SwaroopShenoy/manuscript-editor-skill ~/.claude/skills/manuscript-editor`)
+Windows (PowerShell):
 
-Claude Code auto-discovers skills under `~/.claude/skills/` — no further setup needed. It's
-also directly callable as `/manuscript-editor`.
+```
+git clone <repository-url> "$env:USERPROFILE\.claude\skills\manuscript-editor"
+```
 
-## Usage
+No git? Download the repository as a ZIP and unzip it to the same location so that
+`.../skills/manuscript-editor/SKILL.md` exists. To make the skill available to one project only, use
+`<your-project>/.claude/skills/manuscript-editor` instead.
 
-Just ask, in a Claude Code session:
+Check it works:
 
-> "Let's edit chapter 3 of \<project\>"
+```
+python ~/.claude/skills/manuscript-editor/toolkit/nw_tool.py --help
+python -m unittest discover -s ~/.claude/skills/manuscript-editor/tests
+```
 
-> "Run a prose-habits pass on chapter 5"
+Claude Code finds skills in `~/.claude/skills/` automatically and you can also call it as
+`/manuscript-editor`.
 
-> "How's the story reading so far — what's working, what isn't?"
+## Quick start
 
-The skill takes it from there: pulls the chapter fresh, proposes edits (inline in chat for a
-light pass, or as a saved proposal file under `_edits/proposals/` for a full deep-edit or
-prose-habits pass), waits for your go-ahead, and only then writes anything back — never while
-the project is open in novelWriter.
+The repository ships a tiny fictional novel, *The Lantern Keeper*, in `examples/` (a novelWriter project and
+the same text as a flat Markdown file). It contains a few deliberate flaws, so every tool has something to
+find. Work on a **copy** of it:
 
-## Non-negotiable rules baked into the workflow
+```
+cp -r examples/lantern-keeper /tmp/lantern-keeper        # Windows: Copy-Item -Recurse
+```
 
-1. Never write to a novelWriter project while `nwProject.lock` exists in it.
-2. Never merge an edit without explicit human approval first.
-3. Every merge is backed up automatically before it's written.
-4. Every merge gets logged to `_edits/edit_log.md`.
+Then, in Claude Code:
 
-See `SKILL.md` for the full workflow this skill follows.
+> Edit chapter 1 of /tmp/lantern-keeper. Run the prose-habits and beat passes and show me the proposal.
+
+Or try the toolkit by hand:
+
+```
+python toolkit/nw_tool.py list /tmp/lantern-keeper
+python toolkit/nw_tool.py lint /tmp/lantern-keeper "Chapter 1"
+python toolkit/nw_tool.py get  /tmp/lantern-keeper "Chapter 1" --out ch1.txt
+python toolkit/prose_tools.py tics ch1.txt
+python toolkit/beat_tools.py beats ch1.txt
+```
+
+`examples/README.md` walks through a whole edit, from the first lint to the logged merge, with the output
+you should see at each step.
+
+## Using it on your own book
+
+1. **Tell the skill where the book is**: the novelWriter project folder (it contains `nwProject.nwx`) or the
+   Markdown file.
+2. **First time only**: the skill runs `init_tracking.py`, which creates `_edits/` next to the manuscript.
+   Fill in `style_guide.md` (voice rules and the "do not fix" list); it is read before every pass.
+3. **Each session**: ask for a chapter. The skill pulls it, proposes, waits, merges, logs.
+4. **Close novelWriter before a merge.** If the project is open, the skill stops and asks you to close it.
+   Reopen afterwards; novelWriter re-indexes the changed file itself.
+
+## How it keeps your manuscript safe
+
+The four rules are in `SKILL.md` and the toolkit enforces them in code:
+
+1. **No writes while the project is open.** `set` and `patch` refuse when `nwProject.lock` exists. The skill
+   never deletes or bypasses the lock.
+2. **No merge without approval.** Proposing and applying are separate steps with you in between.
+3. **Automatic backups.** Before any write the previous file is copied to `_edits/backups/` with a timestamp.
+4. **Everything is logged.** One row per pass in `_edits/edit_log.md`.
+
+Plus: `patch` is **all-or-nothing** (if one replacement does not match exactly where expected, nothing is
+written) and `--dry-run` shows which replacement would fail before anything changes.
+
+## What is in the toolkit
+
+All scripts are in `toolkit/` and print `--help`.
+
+| Script | Commands | Purpose |
+|---|---|---|
+| `nw_tool.py` | `list`, `export`, `get`, `set`, `patch`, `lint`, `log-append` and the same set prefixed `flat-` for Markdown | Read and write chapters safely |
+| `prose_tools.py` | `tics`, `tags-patch`, `paras`, `merge-patch`, `pauses`, `build-patch`, `stats` | Dialogue-tag and body-beat tics, one-sentence-paragraph habit, named pauses |
+| `beat_tools.py` | `beats`, `beats-patch` | Action-beat audit with keep / drop / trim / refine decisions |
+| `continuity_tools.py` | `ledger`, `names`, `state` | Per-scene continuity ledger, spelling variants, end-of-chapter state |
+| `init_tracking.py` | (one command) | Create the `_edits/` tracking folder from `tracking_template/` |
+
+Patch files are plain JSON: `[{"old": "exact text", "new": "replacement", "count": 1}]`, shared by every
+tool that proposes edits.
+
+## The `_edits/` folder
+
+Created next to each manuscript; never overwritten once it exists.
+
+| File | Holds |
+|---|---|
+| `edit_log.md` | One row per editing pass |
+| `open_issues.md` | Continuity and craft issues across sessions (open and resolved) |
+| `style_guide.md` | Your voice rules and the "do not fix" list |
+| `continuity.md` | Canon facts and auto-appended chapter end states |
+| `story_notes.md` | Arcs, hook and momentum log, chapter reviews, overall feel |
+| `query_and_synopsis.md` | Query letter and synopsis drafts, with history |
+| `proposals/` | Saved proposals for deep-edit passes |
+| `backups/` | A copy of every file before it was changed |
+
+## Supported formats
+
+- **novelWriter 26.x**: `content/<handle>.md` with a `+++` TOML header.
+- **novelWriter 2.x and earlier**: `content/<handle>.nwd` with `%%~` headers.
+- **Flat Markdown**: one file; chapter level (`#` or `##`) is auto-detected, or pass `--level`.
+
+Hash and date headers are kept readable on write; novelWriter recomputes them on its next save.
+
+## FAQ
+
+**Does the AI see my whole book?** Only what you or the skill pulls into the conversation: one chapter at a
+time, plus the small `_edits/` notes. The toolkit never uploads anything.
+
+**Can it edit while novelWriter is open?** No, by design. novelWriter owns the project while it is open and
+will not merge outside changes into a live session.
+
+**Can I undo a merge?** Yes: copy the file from `_edits/backups/` back over the chapter (with novelWriter closed).
+
+**I do not use novelWriter.** Use the `flat-*` commands on a Markdown file; everything else is identical.
+
+**The continuity ledger flagged a flashback or a nickname.** Flags are questions, not verdicts. Record
+intentional variants with `--known "Mara=Marisol"` or in `continuity.md`.
+
+**Python is not found.** Install Python 3.9+ and make sure `python` (or `python3`) runs in your terminal.
+
+## Limitations
+
+- It reads English prose; the heuristics (tag verbs, stock beats, named pauses) are tuned for English fiction.
+- The continuity ledger is a heuristic reader, not a parser: expect false positives around flashbacks and
+  dream sequences, and expect it to miss things. It is a prompt for the editor, not a replacement.
+- It does not format, typeset or export. For novelWriter, use the app's own Build tool.
+
+## Development and tests
+
+```
+python -m unittest discover -s tests -v
+```
+
+The tests copy the bundled example into a temp folder and exercise every command, including the lock-file
+refusal and the all-or-nothing patch rule. Please run them before sending a change. Issues and pull requests
+welcome.
 
 ## Companion skill
 
-For reader-facing chapter reviews (a continuous story analysis, or a simulated panel of beta
-readers) rather than line-editing, see
-[beta-reader-panel](https://github.com/SwaroopShenoy/beta-reader-panel-skill) — it reads
-manuscripts through this skill's `nw_tool.py` but never edits them.
+**beta-reader-panel** reviews the same manuscripts from a reader's side (a running story analysis, or a panel
+of simulated beta readers) and reads chapters through this skill's `nw_tool.py`. It never edits anything.
+
+## License
+
+MIT. See `LICENSE`.
