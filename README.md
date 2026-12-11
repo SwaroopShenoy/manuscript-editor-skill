@@ -186,6 +186,13 @@ intentional variants with `--known "Mara=Marisol"` or in `continuity.md`.
 
 **Python is not found.** Install Python 3.9+ and make sure `python` (or `python3`) runs in your terminal.
 
+## Using with other models and agents
+
+The toolkit is plain Python with no model calls and no network access, so it works with any LLM or agent harness.
+`SKILL.md` is written for Claude Code skills, but its workflow is a sequence of shell commands plus
+propose-then-approve steps, so any agent that can run commands and follow instructions can use it. You can also
+run the tools by hand from a terminal.
+
 ## Limitations
 
 - It reads English prose; the heuristics (tag verbs, stock beats, named pauses) are tuned for English fiction.
