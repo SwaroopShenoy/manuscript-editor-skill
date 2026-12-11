@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Author: Swaroop Shenoy (https://github.com/SwaroopShenoy) - MIT License
 """
 init_tracking.py - create the _edits/ tracking files for a manuscript
 (novelWriter project folder or a folder holding a flat .md manuscript),

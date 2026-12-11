@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Author: Swaroop Shenoy (https://github.com/SwaroopShenoy) - MIT License
 """
 prose_tools.py - deterministic prose-habit analysis and patch generation. Works on a plain
 text chapter file (get one with `nw_tool.py get/flat-get --out FILE`). No LLM involved; output

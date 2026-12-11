@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Author: Swaroop Shenoy (https://github.com/SwaroopShenoy) - MIT License
 """
 nw_tool.py - safe read/export/edit helper for novelWriter projects and
 flat-markdown manuscripts (for example a novelWriter 'Build Manuscript' export).

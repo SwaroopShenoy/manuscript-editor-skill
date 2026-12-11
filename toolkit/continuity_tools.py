@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Author: Swaroop Shenoy (https://github.com/SwaroopShenoy) - MIT License
 """
 continuity_tools.py - continuity ledger + mechanical continuity flags, within and between
 scenes (and across chapters when several files are given in reading order).

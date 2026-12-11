@@ -1,3 +1,4 @@
+# Author: Swaroop Shenoy (https://github.com/SwaroopShenoy) - MIT License
 # -*- coding: utf-8 -*-
 """Smoke tests for the manuscript-editor toolkit, run against the bundled example.
 

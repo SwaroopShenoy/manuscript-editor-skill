@@ -15,3 +15,5 @@ First packaged release.
   query and synopsis).
 - Bundled fictional example (`examples/`), smoke tests (`tests/`), cross-platform command syntax and a full
   README. Skill instructions no longer contain machine-specific paths.
+
+Maintainer: Swaroop Shenoy (https://github.com/SwaroopShenoy/manuscript-editor-skill)

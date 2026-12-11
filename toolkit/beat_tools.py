@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Author: Swaroop Shenoy (https://github.com/SwaroopShenoy) - MIT License
 """
 beat_tools.py - action-beat audit. An action beat is a short narration sentence that shows a
 reaction or gesture instead of dialogue ("He nodded." / "She looked away." / "His jaw tightened.").

@@ -58,13 +58,13 @@ Clone the repository into your skills folder. The folder name must be `manuscrip
 macOS / Linux:
 
 ```
-git clone <repository-url> ~/.claude/skills/manuscript-editor
+git clone https://github.com/SwaroopShenoy/manuscript-editor-skill.git ~/.claude/skills/manuscript-editor
 ```
 
 Windows (PowerShell):
 
 ```
-git clone <repository-url> "$env:USERPROFILE\.claude\skills\manuscript-editor"
+git clone https://github.com/SwaroopShenoy/manuscript-editor-skill.git "$env:USERPROFILE\.claude\skills\manuscript-editor"
 ```
 
 No git? Download the repository as a ZIP and unzip it to the same location so that
@@ -208,6 +208,14 @@ welcome.
 **beta-reader-panel** reviews the same manuscripts from a reader's side (a running story analysis, or a panel
 of simulated beta readers) and reads chapters through this skill's `nw_tool.py`. It never edits anything.
 
+## Author
+
+Created and maintained by [Swaroop Shenoy](https://github.com/SwaroopShenoy). Issues and pull requests are welcome at <https://github.com/SwaroopShenoy/manuscript-editor-skill>.
+
 ## License
 
 MIT. See `LICENSE`.
+
+---
+
+*manuscript-editor by Swaroop Shenoy, MIT licensed.*
